@@ -12,20 +12,13 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="logo" href="#home" aria-label="IronMind home"><span class="logo-icon">I</span><span>ironmind</span></a>
-    <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-      <a class="nav-link active" href="#home">Home</a>
-      <a class="nav-link" href="#games">Games</a>
-      <a class="nav-link" href="#learn">Learn</a>
-      <a class="nav-link" href="#daily">Daily challenge</a>
-      <a class="nav-link" href="#progress">Progress</a>
-      <a class="nav-link" href="#about">About</a>
-    </nav>
-    <a class="top-cta" href="#games">Play now <span>↗</span></a>
+    <a class="logo" href="#" aria-label="IronMind home"><span class="logo-icon">I</span> ironmind</a>
+    <nav class="main-nav"><a href="#games">Games</a><a href="#learn-hub">Learn</a><a href="#daily">Daily challenge</a><a href="#progress">Progress</a></nav>
+    <button class="mobile-menu" id="mobile-menu" aria-label="Open menu" aria-expanded="false">☰</button>
   </header>
+  <div class="mobile-nav" id="mobile-nav" hidden><a href="#games">Games</a><a href="#learn-hub">Learn</a><a href="#daily">Daily challenge</a><a href="#progress">Progress</a></div>
 
-  <main id="home">
+  <main>
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="pulse"></span> YOUR DAILY MENTAL WORKOUT</p>
@@ -48,6 +41,7 @@
       <div><p class="eyebrow">THE PLAYGROUND</p><h2>Choose your challenge.</h2></div>
       <p>Every game comes with a beginner-friendly guide. Learn the rules, then put your skills to work.</p>
     </section>
+    <div class="game-tools"><label class="game-search"><span>⌕</span><input id="game-search" type="search" placeholder="Search games..." aria-label="Search games"></label><div class="filter-pills" role="group" aria-label="Filter games"><button class="filter-pill active" data-filter="all">All games</button><button class="filter-pill" data-filter="strategy">Strategy</button><button class="filter-pill" data-filter="logic">Logic</button><button class="filter-pill" data-filter="memory">Memory</button></div></div>
     <section class="game-grid" id="game-grid">
       <article class="game-card"><div class="game-card-top"><span class="game-icon">♞</span><span class="game-type">STRATEGY</span></div><h3>Chess</h3><p>Plan ahead, spot tactics, and outthink your opponent.</p><div class="game-card-bottom"><span>Strategy · Learn & play</span><button class="play-link" data-game="chess">Open game <b>↗</b></button></div></article>
       <article class="game-card"><div class="game-card-top"><span class="game-icon">▦</span><span class="game-type">LOGIC</span></div><h3>Sudoku</h3><p>Use deduction to complete the grid without repeating numbers.</p><div class="game-card-bottom"><span>Logic · Learn & play</span><button class="play-link" data-game="sudoku">Open game <b>↗</b></button></div></article>
@@ -57,23 +51,19 @@
       <article class="game-card"><div class="game-card-top"><span class="game-icon">▦</span><span class="game-type">PATTERNS</span></div><h3>Mini Nonogram</h3><p>Reveal a hidden picture using row and column clues.</p><div class="game-card-bottom"><span>Patterns · Learn & play</span><button class="play-link" data-game="nonogram">Open game <b>↗</b></button></div></article>
     </section>
 
-    <section class="learn-strip" id="learn">
+    <section class="feature-row" id="daily">
+      <div class="feature-card daily-card"><p class="eyebrow">TODAY'S FOCUS</p><h2>A little challenge.<br>A sharper mind.</h2><p>Try a quick round of Memory Match and beat your previous move count.</p><button class="button button-dark" data-game="memory">Start today's challenge ↗</button></div>
+      <div class="feature-card progress-card" id="progress"><p class="eyebrow">YOUR JOURNEY</p><h2>Progress at your pace.</h2><div class="progress-stat"><strong id="games-played">0</strong><span>games opened on this device</span></div><div class="progress-track"><span id="progress-fill"></span></div><p class="muted">Your activity is saved locally on this device.</p></div>
+    </section>
+    <section class="learn-strip" id="learn-hub">
       <div class="learn-symbol">✦</div>
       <div><p class="eyebrow">LEARN BY DOING</p><h2>Small lessons.<br>Sharper thinking.</h2></div>
-      <p>Choose any game and open its Learn tab for clear rules, useful strategies, and practice tips.</p>
-      <a href="#games" class="text-link">Explore lessons <span>↗</span></a>
-    </section>
-    <section class="feature-row" id="daily">
-      <div><p class="eyebrow">A FRESH START, EVERY DAY</p><h2>Make today count.</h2><p>Build a steady habit with a quick mental challenge. Pick a game and give yourself a few focused minutes.</p></div>
-      <a class="feature-action" href="#games"><span class="feature-mark">✳</span><span><b>Daily challenge</b><small>Choose a game to begin</small></span><strong>↗</strong></a>
-    </section>
-    <section class="feature-row progress-row" id="progress">
-      <div><p class="eyebrow">YOUR PRACTICE SPACE</p><h2>Progress, one move at a time.</h2><p>Play regularly, explore different game types, and notice which skills you enjoy building.</p></div>
-      <div class="progress-note"><span class="progress-number">06</span><span><b>Ways to train</b><small>Six games to explore</small></span></div>
+      <p>Every game includes clear beginner lessons and a practical tip. Choose a game, learn the rules, then practise.</p>
+      <a href="#games" class="text-link">Explore lessons ↗</a>
     </section>
   </main>
 
-  <footer id="about"><a class="logo" href="#home"><span class="logo-icon">I</span> ironmind</a><span>Play with purpose. Think with curiosity.</span><a href="#home" class="back-top">Back to top ↑</a><span>© 2026 IronMind</span></footer>
+  <footer><a class="logo" href="#"><span class="logo-icon">I</span> ironmind</a><span>Play with purpose. Think with curiosity.</span><span>© 2026 IronMind</span></footer>
 
   <div class="modal-backdrop" id="modal" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">

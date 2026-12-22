@@ -1,21 +1,3 @@
-
-// Responsive navigation menu
-const menuToggle = document.querySelector("#menu-toggle");
-const mainNav = document.querySelector("#main-nav");
-if (menuToggle && mainNav) {
-  menuToggle.addEventListener("click", () => {
-    const isOpen = mainNav.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-    menuToggle.setAttribute("aria-label", isOpen ? "Close navigation" : "Open navigation");
-    menuToggle.textContent = isOpen ? "×" : "☰";
-  });
-  mainNav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
-    mainNav.classList.remove("open");
-    menuToggle.setAttribute("aria-expanded", "false");
-    menuToggle.setAttribute("aria-label", "Open navigation");
-    menuToggle.textContent = "☰";
-  }));
-}
 import { Chess } from "chess.js";
 
 const games = [
@@ -87,3 +69,29 @@ function initPuzzle(){const solved=Array.from({length:15},(_,i)=>i+1).concat(0);
  controls([["Shuffle",()=>initPuzzle()]]);draw();
 }
 function initNonogram(){const solution=[0,1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,0,0,1,0,0];nonoState=Array(25).fill(false);const area=el("div","game-area"),board=el("div","nonogram");playPanel.append(area);area.append(board);function draw(){board.innerHTML="";nonoState.forEach((v,i)=>{const b=el("button","nono-cell"+(v?" filled":""));b.onclick=()=>{nonoState[i]=!nonoState[i];draw();};board.append(b);});if(nonoState.every((v,i)=>v===!!solution[i]))status("Solved — you revealed the pattern!");else status("Fill the cells to reveal the hidden pattern. Row clues: 1 3 5 3 1.");}controls([["Clear",()=>{nonoState.fill(false);draw();}]]);draw();}
+
+// Discovery tools and lightweight local progress.
+const searchBox=document.querySelector("#game-search");
+const filterButtons=[...document.querySelectorAll(".filter-pill")];
+let currentFilter="all";
+function filterGameCards(){
+ const q=(searchBox?.value||"").trim().toLowerCase();
+ document.querySelectorAll(".game-card").forEach(card=>{
+   const text=card.textContent.toLowerCase();
+   const category=(card.querySelector(".game-type")?.textContent||"").toLowerCase();
+   const categoryMatch=currentFilter==="all"||category.includes(currentFilter);
+   card.hidden=!(text.includes(q)&&categoryMatch);
+ });
+}
+searchBox?.addEventListener("input",filterGameCards);
+filterButtons.forEach(btn=>btn.addEventListener("click",()=>{
+ currentFilter=btn.dataset.filter;filterButtons.forEach(x=>x.classList.toggle("active",x===btn));filterGameCards();
+}));
+const menuButton=document.querySelector("#mobile-menu"),mobileNav=document.querySelector("#mobile-nav");
+menuButton?.addEventListener("click",()=>{const open=mobileNav.hidden;mobileNav.hidden=!open;menuButton.setAttribute("aria-expanded",String(open));menuButton.textContent=open?"×":"☰";});
+mobileNav?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mobileNav.hidden=true;menuButton?.setAttribute("aria-expanded","false");menuButton.textContent="☰";}));
+let openedCount=Number(localStorage.getItem("ironmind-opened-games")||0);
+function updateProgress(){const n=document.querySelector("#games-played");if(n)n.textContent=openedCount;const f=document.querySelector("#progress-fill");if(f)f.style.width=Math.min(100,openedCount*10)+"%";}
+updateProgress();
+const originalOpenGame=openGame;
+openGame=function(id){openedCount++;localStorage.setItem("ironmind-opened-games",String(openedCount));updateProgress();originalOpenGame(id);};
