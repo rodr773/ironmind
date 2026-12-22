@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="IronMind — play, learn, and train your mind with logic games.">
+  <title>IronMind — Train Your Mind</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {"imports":{"chess.js":"https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm"}}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#" aria-label="IronMind home"><span class="logo-icon">I</span> ironmind</a>
+    <nav><a href="#games">Games</a><a href="#how-it-works">How it works</a></nav>
+    <a class="top-cta" href="#games">Start playing <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pulse"></span> YOUR DAILY MENTAL WORKOUT</p>
+        <h1>Make your mind<br>your <em>strongest</em> skill.</h1>
+        <p class="hero-text">A calm space to play, learn, and sharpen the way you think. Pick a challenge and grow one move at a time.</p>
+        <a class="button button-dark" href="#games">Explore the games <span>↓</span></a>
+        <div class="hero-meta"><span>01 / PLAY</span><span>02 / LEARN</span><span>03 / IMPROVE</span></div>
+      </div>
+      <div class="hero-art" aria-label="Decorative abstract brain-training illustration">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="art-card card-a"><span>♞</span><small>THINK AHEAD</small></div>
+        <div class="art-card card-b"><span>▦</span><small>FIND PATTERNS</small></div>
+        <div class="art-core"><div class="core-ring">M</div><span>MIND<br>IN MOTION</span></div>
+        <div class="art-card card-c"><span>✳</span><small>STAY CURIOUS</small></div>
+        <div class="art-dot dot-one"></div><div class="art-dot dot-two"></div>
+      </div>
+    </section>
+
+    <section class="section-intro" id="games">
+      <div><p class="eyebrow">THE PLAYGROUND</p><h2>Choose your challenge.</h2></div>
+      <p>Every game comes with a beginner-friendly guide. Learn the rules, then put your skills to work.</p>
+    </section>
+    <section class="game-grid" id="game-grid">
+      <article class="game-card"><div class="game-card-top"><span class="game-icon">♞</span><span class="game-type">STRATEGY</span></div><h3>Chess</h3><p>Plan ahead, spot tactics, and outthink your opponent.</p><div class="game-card-bottom"><span>Strategy · Learn & play</span><button class="play-link" data-game="chess">Open game <b>↗</b></button></div></article>
+      <article class="game-card"><div class="game-card-top"><span class="game-icon">▦</span><span class="game-type">LOGIC</span></div><h3>Sudoku</h3><p>Use deduction to complete the grid without repeating numbers.</p><div class="game-card-bottom"><span>Logic · Learn & play</span><button class="play-link" data-game="sudoku">Open game <b>↗</b></button></div></article>
+      <article class="game-card"><div class="game-card-top"><span class="game-icon">▣</span><span class="game-type">MEMORY</span></div><h3>Memory Match</h3><p>Find matching pairs and train your short-term memory.</p><div class="game-card-bottom"><span>Memory · Learn & play</span><button class="play-link" data-game="memory">Open game <b>↗</b></button></div></article>
+      <article class="game-card"><div class="game-card-top"><span class="game-icon">×</span><span class="game-type">TACTICS</span></div><h3>Tic-Tac-Toe</h3><p>Create a line of three while blocking your opponent.</p><div class="game-card-bottom"><span>Tactics · Learn & play</span><button class="play-link" data-game="tictactoe">Open game <b>↗</b></button></div></article>
+      <article class="game-card"><div class="game-card-top"><span class="game-icon">▤</span><span class="game-type">SPATIAL</span></div><h3>15 Puzzle</h3><p>Slide numbered tiles into order using as few moves as you can.</p><div class="game-card-bottom"><span>Spatial · Learn & play</span><button class="play-link" data-game="puzzle">Open game <b>↗</b></button></div></article>
+      <article class="game-card"><div class="game-card-top"><span class="game-icon">▦</span><span class="game-type">PATTERNS</span></div><h3>Mini Nonogram</h3><p>Reveal a hidden picture using row and column clues.</p><div class="game-card-bottom"><span>Patterns · Learn & play</span><button class="play-link" data-game="nonogram">Open game <b>↗</b></button></div></article>
+    </section>
+
+    <section class="learn-strip" id="how-it-works">
+      <div class="learn-symbol">✦</div>
+      <div><p class="eyebrow">LEARN BY DOING</p><h2>Small lessons.<br>Sharper thinking.</h2></div>
+      <p>Start with the basics, explore useful strategies, and practise at your own pace. No pressure — just progress.</p>
+      <a href="#games" class="text-link">Find a game <span>↗</span></a>
+    </section>
+  </main>
+
+  <footer><a class="logo" href="#"><span class="logo-icon">I</span> ironmind</a><span>Play with purpose. Think with curiosity.</span><span>© 2026 IronMind</span></footer>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="close" id="close-modal" aria-label="Close">×</button>
+      <div class="modal-head"><p class="eyebrow" id="modal-category">GAME LAB</p><h2 id="modal-title">Game</h2><p id="modal-desc"></p></div>
+      <div class="tabs"><button class="tab active" data-tab="play">Play</button><button class="tab" data-tab="learn">Learn</button></div>
+      <div id="play-panel" class="panel"></div>
+      <div id="learn-panel" class="panel" hidden></div>
+    </section>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
