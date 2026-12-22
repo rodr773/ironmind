@@ -1,0 +1,265 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IronMind — Brain Games</title><style>*,*::before,*::after{box-sizing:border-box}body{margin:0;background:#edf5ea;color:#16372a;font:16px system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:clamp(1rem,7vw,5rem)}h1{font-size:clamp(3rem,10vw,6rem);line-height:1;margin:0}h2{margin:0}.library{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin-top:2rem}.library span{display:block;font-size:2rem;margin-bottom:.5rem;color:#d4ebcf}#game-arena{position:fixed;inset:0;margin:auto;width:min(94vw,39rem);max-height:90dvh;overflow:auto;padding:clamp(.85rem,3vw,1.7rem);border:1px solid #cbdccd;border-radius:20px;background:#fff;color:#16372a;box-shadow:0 20px 60px #16372a50}
+#game-arena::backdrop{background:#102c23a0}
+.arena-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem}.arena-heading h2{font-size:clamp(1.55rem,5vw,2.5rem)}
+#arena-guide{margin:.85rem 0;line-height:1.45}#arena-message{min-height:1.5rem;margin:.75rem 0;font-weight:700}
+.play-game,#arena-close,#arena-restart,#arena-board .arena-action{cursor:pointer;border:1px solid #21563b;border-radius:8px;padding:.6rem .85rem;font-weight:750;background:#21563b;color:white}
+.play-game{margin:0;text-align:left;padding:1.25rem;font-size:1.15rem}.game:not([open])>.play-game{display:none}#arena-close,#arena-restart{background:white;color:#21563b}
+#arena-board .play-grid{display:grid;gap:2px;width:min(100%,24rem);margin-block:.45rem;background:#b6cfbb;border:2px solid #b6cfbb;border-radius:8px;padding:2px}
+#arena-board .arena-cell{min-width:0;aspect-ratio:1;display:grid;place-items:center;text-align:center;background:#f2f8ef;color:#16372a;font-size:clamp(.82rem,4vw,1.35rem);font-weight:750;border:0;border-radius:3px;padding:0}
+#arena-board .arena-cell:is(button){cursor:pointer}#arena-board .arena-cell:focus-visible{outline:2px solid #143c2b;outline-offset:-2px}
+#arena-board .arena-cell.dark-square{background:#83ac8b}#arena-board .arena-cell.white-piece{color:white;text-shadow:0 1px 2px #102c23,0 0 2px #102c23}
+#arena-board .arena-cell.hidden-card{background:#21563b;color:white}#arena-board .arena-cell.selected{background:#f9d47d;color:#16372a;box-shadow:inset 0 0 0 2px #775111}
+#arena-board .arena-cell.fixed{background:#d5e5d7}#arena-board .arena-cell.edge-right{border-right:2px solid #21563b}#arena-board .arena-cell.edge-bottom{border-bottom:2px solid #21563b}
+#arena-board .arena-cell.marked{background:#21563b;color:white}#arena-board .arena-cell.clues{font-size:.75rem;background:#d5e5d7}
+#arena-board .arena-actions{display:flex;gap:.45rem;flex-wrap:wrap;margin-block:.65rem}#arena-board .arena-sequence{font-size:clamp(1rem,5vw,1.6rem);font-weight:750;letter-spacing:.08em;margin:.55rem 0}
+</style><main><h1>IronMind</h1><p>Six medium-difficulty brain games.</p><div class="library"><button type="button" class="play-game" data-game="0" data-title="Chess"><span aria-hidden="true">♞</span>Chess</button><button type="button" class="play-game" data-game="1" data-title="Sudoku"><span aria-hidden="true">▦</span>Sudoku</button><button type="button" class="play-game" data-game="2" data-title="Pattern Match"><span aria-hidden="true">◆</span>Pattern Match</button><button type="button" class="play-game" data-game="3" data-title="Memory Pairs"><span aria-hidden="true">✦</span>Memory Pairs</button><button type="button" class="play-game" data-game="4" data-title="Sliding Puzzle"><span aria-hidden="true">▣</span>Sliding Puzzle</button><button type="button" class="play-game" data-game="5" data-title="Nonogram"><span aria-hidden="true">▥</span>Nonogram</button></div><dialog id="game-arena" aria-labelledby="arena-title">
+    <div class="arena-heading"><h2 id="arena-title"></h2><button type="button" id="arena-close" aria-label="Close game">×</button></div>
+    <p id="arena-guide"></p>
+    <div id="arena-board"></div>
+    <p id="arena-message" role="status" aria-live="polite"></p>
+    <button type="button" id="arena-restart">Restart</button>
+  </dialog></main><script>
+  const sudokuPuzzle = '000000907000420180000705026100904000050000040000507009920108000034059000507000000';
+  const patterns = [
+    { sequence:'3, 6, 11, 18, 27, ?', choices:['36','38','40','42'], answer:'38', rule:'The gaps increase by 2 each time.' },
+    { sequence:'▲, ●, ▲▲, ●●, ▲▲▲, ?', choices:['●●','▲▲▲▲','●●●','●●●●'], answer:'●●●', rule:'The symbols alternate, and each pair of groups grows by one.' },
+    { sequence:'2, 9, 4, 12, 8, 15, 16, ?', choices:['17','18','24','32'], answer:'18', rule:'Every other term adds 3. The terms in between double.' },
+    { sequence:'A, C, F, J, O, ?', choices:['S','T','U','V'], answer:'U', rule:'The alphabetical jumps grow from 2 to 6.' },
+  ];
+  const memorySymbols = ['✦','◆','♞','●','▲','☀','☾','♥'];
+  const slidingSolution = '1,2,3,4,5,6,7,8,0';
+  const chessStart = { a8:'♛', e8:'♚', b5:'♘', g1:'♔' };
+  const diamond = ['0001000','0011100','0111110','1111111','0111110','0011100','0001000'];
+  const clues = (line) => (line.match(/1+/g) || []).map(run => run.length).join(' ') || '0';
+  const horizontal = diamond.map(clues);
+  const vertical = diamond.map((_, col) => clues(diamond.map(row => row[col]).join(''));
+
+  function setupArena() {
+    const dialog = document.querySelector('#game-arena');
+    if (!dialog || dialog.dataset.ready) return;
+    dialog.dataset.ready = 'true';
+    const title = dialog.querySelector('#arena-title');
+    const guide = dialog.querySelector('#arena-guide');
+    const board = dialog.querySelector('#arena-board');
+    const message = dialog.querySelector('#arena-message');
+    let start;
+    let opener;
+    let flipTimer;
+    let finished = false;
+    const say = (text) => { message.textContent = text; };
+    const win = (text) => { finished = true; say(text); };
+    const reset = () => { window.clearTimeout(flipTimer); finished = false; board.replaceChildren(); say(''); start(); };
+    function grid(columns) {
+      const area = document.createElement('div');
+      area.className = 'play-grid';
+      area.style.gridTemplateColumns = `repeat(${columns},minmax(0,1fr))`;
+      board.append(area);
+      return area;
+    }
+    function button(parent, text, action, label = text, style = 'arena-cell') {
+      const item = document.createElement('button');
+      item.type = 'button'; item.className = style; item.textContent = text; item.setAttribute('aria-label',label);
+      item.addEventListener('click', () => { if (!finished) action(); });
+      parent.append(item);
+      return item;
+    }
+    function actions(text, action) {
+      const controls = document.createElement('div');
+      controls.className = 'arena-actions';
+      board.append(controls);
+      return button(controls,text,action,text,'arena-action');
+    }
+    function chessGame() {
+      guide.textContent = 'White to move. Use the knight to fork the black king and queen. Then take the queen after the king moves.';
+      const position = { ...chessStart };
+      let selected = '';
+      let step = 0;
+      const area = grid(8);
+      const squares = new Map();
+      const pieceNames = { '♛':'black queen','♚':'black king','♘':'white knight','♔':'white king' };
+      const render = () => squares.forEach((cell, square) => {
+        const piece = position[square] || '';
+        cell.textContent = piece;
+        cell.classList.toggle('white-piece',piece === '♘' || piece === '♔');
+        cell.classList.toggle('selected',selected === square);
+        cell.setAttribute('aria-pressed', String(selected === square));
+        cell.title = `${square}, ${pieceNames[piece] || 'empty'}`;
+        cell.setAttribute('aria-label',cell.title);
+      });
+      for (let rank = 8; rank >= 1; rank--) {
+        [...'abcdefgh'].forEach((file, col) => {
+          const square = file + rank;
+          const cell = button(area,'',() => {
+            const from = step === 0 ? 'b5' : 'c7';
+            const to = step === 0 ? 'c7' : 'a8';
+            if (square === from) {
+              selected = square;
+              say('Knight selected. Now select a destination square.');
+            } else if (!selected) {
+              say('Select the white knight first.');
+            } else if (square !== to) {
+              say(step === 0 ? 'Try another square. A fork attacks both pieces at once.' : 'Try capturing the black queen with the knight.');
+            } else {
+              delete position[from]; position[to] = '♘'; selected = '';
+              if (step === 0) {
+                delete position.e8; position.f8 = '♚'; step = 1; selected = 'c7';
+                say('Check! The black king moved to f8. Capture the queen.');
+              } else { win('Puzzle solved! You won the queen with a knight fork.'); }
+            }
+            render();
+          },square);
+          cell.dataset.square = square;
+          cell.classList.toggle('dark-square',(rank + col) % 2 === 1);
+          squares.set(square,cell);
+        });
+      }
+      render();
+    }
+    function sudokuGame() {
+      guide.textContent = 'Fill the empty squares. Each row, column and 3 × 3 box needs every digit from 1 to 9 once.';
+      const area = grid(9);
+      const entries = [...sudokuPuzzle].map((digit, i) => {
+        const input = document.createElement('input');
+        input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'off'; input.maxLength = 1;
+        input.className = 'arena-cell'; input.value = digit === '0' ? '' : digit;
+        input.readOnly = digit !== '0';
+        input.setAttribute('aria-label',`Row ${Math.floor(i / 9) + 1}, column ${i % 9 + 1}`);
+        input.classList.toggle('fixed',input.readOnly);
+        input.classList.toggle('edge-right',i % 9 === 2 || i % 9 === 5);
+        input.classList.toggle('edge-bottom',[2,5].includes(Math.floor(i / 9)));
+        input.addEventListener('input',() => { input.value = input.value.replace(/[^1-9]/g,''); say(''); });
+        area.append(input);
+        return input;
+      });
+      actions('Check Sudoku',() => {
+        const values = entries.map(input => input.value);
+        const groups = Array.from({length:9},(_, i) => [
+          values.slice(i * 9,i * 9 + 9),
+          Array.from({length:9},(_, j) => values[j * 9 + i]),
+          Array.from({length:9},(_, j) => values[(Math.floor(i / 3) * 3 + Math.floor(j / 3)) * 9 + (i % 3) * 3 + j % 3]),
+        ]).flat();
+        if (groups.some(group => new Set(group.filter(Boolean)).size !== group.filter(Boolean).length)) say('Some digits repeat in a row, column, or box.');
+        else if (values.includes('')) say('Keep going. There are no repeated digits so far.');
+        else { entries.forEach(input => { input.readOnly = true; }); win('Sudoku solved!'); }
+      });
+    }
+    function patternGame() {
+      let round = 0;
+      const render = () => {
+        board.replaceChildren();
+        const puzzle = patterns[round];
+        guide.textContent = `Round ${round + 1} of ${patterns.length}. Choose the next term.`;
+        const sequence = document.createElement('p');
+        sequence.className = 'arena-sequence'; sequence.textContent = puzzle.sequence; board.append(sequence);
+        const controls = document.createElement('div'); controls.className = 'arena-actions'; board.append(controls);
+        puzzle.choices.forEach(choice => button(controls,choice,() => {
+          if (choice !== puzzle.answer) { say('Try again. Compare the changes from one term to the next.'); return; }
+          if (round === patterns.length - 1) { win(`All four patterns solved! ${puzzle.rule}`); return; }
+          say(`Correct! ${puzzle.rule}`);
+          controls.querySelectorAll('button').forEach(item => { item.disabled = true; });
+          actions('Next round',() => { round++; say(''); render(); board.querySelector('button')?.focus(); }).focus();
+        },choice,'arena-action'));
+      };
+      render();
+    }
+    function memoryGame() {
+      guide.textContent = 'Turn over two cards at a time and find all eight matching pairs.';
+      say('0 of 8 pairs found.');
+      const cards = [...memorySymbols,...memorySymbols];
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i],cards[j]] = [cards[j],cards[i]];
+      }
+      const area = grid(4);
+      const matched = new Set();
+      let shown = [];
+      let attempts = 0;
+      const render = () => tiles.forEach((cell, i) => {
+        const visible = matched.has(i) || shown.includes(i);
+        cell.textContent = visible ? cards[i] : '?';
+        cell.classList.toggle('hidden-card',!visible);
+        cell.setAttribute('aria-label',`Card ${i + 1}: ${visible ? cards[i] : 'face down'}${matched.has(i) ? ', matched' : ''}`);
+        cell.setAttribute('aria-disabled',String(matched.has(i)));
+      });
+      const tiles = cards.map((symbol, i) => button(area,'?',() => {
+        if (shown.length === 2 || shown.includes(i) || matched.has(i)) return;
+        shown.push(i); render();
+        if (shown.length < 2) return;
+        attempts++;
+        if (symbol === cards[shown[0]]) {
+          shown.forEach(index => matched.add(index)); shown = []; render();
+          if (matched.size === cards.length) win(`All pairs found in ${attempts} turns!`);
+          else say(`${matched.size / 2} of 8 pairs found.`);
+        } else {
+          say('Different symbols. Try another pair.');
+          flipTimer = window.setTimeout(() => { shown = []; render(); },850);
+        }
+      }));
+      render();
+    }
+    function slidingGame() {
+      guide.textContent = 'Slide tiles into the empty square. Put the numbers in order with the empty square at the bottom right.';
+      const tiles = [8,1,3,4,0,2,7,6,5];
+      let moves = 0;
+      const area = grid(3);
+      const render = () => buttons.forEach((cell,i) => {
+        cell.textContent = String(tiles[i] || '');
+        cell.setAttribute('aria-label',tiles[i] ? `Tile ${tiles[i]}` : 'Empty square');
+        cell.classList.toggle('marked',tiles[i] === 0);
+      });
+      const buttons = tiles.map((_,i) => button(area,'',() => {
+        const empty = tiles.indexOf(0);
+        if (Math.abs(i % 3 - empty % 3) + Math.abs(Math.floor(i / 3) - Math.floor(empty / 3)) !== 1) {
+          say('Choose a tile next to the empty square.'); return;
+        }
+        [tiles[empty],tiles[i]] = [tiles[i],tiles[empty]];
+        moves++; render();
+        if (tiles.join(',') === slidingSolution) win(`Sliding puzzle solved in ${moves} moves!`);
+        else say(`${moves} ${moves === 1 ? 'move' : 'moves'}.`);
+      }));
+      render();
+    }
+    function nonogramGame() {
+      guide.textContent = 'Fill squares to match the clues. Each number gives the size of a filled group, in order. Leave at least one empty square between groups.';
+      const area = grid(8);
+      const marked = Array(49).fill(false);
+      for (let row = -1; row < 7; row++) {
+        for (let col = -1; col < 7; col++) {
+          if (row < 0 || col < 0) {
+            const clue = document.createElement('span'); clue.className = 'arena-cell clues';
+            if (row >= 0 || col >= 0) {
+              clue.textContent = row < 0 ? vertical[col] : horizontal[row];
+              clue.setAttribute('aria-label',`${row < 0 ? `Column ${col + 1}` : `Row ${row + 1}`} clue: ${clue.textContent}`);
+            }
+            area.append(clue); continue;
+          }
+          const i = row * 7 + col;
+          const cell = button(area,'',() => {
+            marked[i] = !marked[i]; cell.classList.toggle('marked',marked[i]);
+            cell.setAttribute('aria-pressed',String(marked[i])); say('');
+          },`Row ${row + 1}, column ${col + 1}`);
+          cell.setAttribute('aria-pressed','false');
+        }
+      }
+      actions('Check picture',() => {
+        const same = horizontal.every((value,row) => value === clues(marked.slice(row * 7,row * 7 + 7).map(Number).join('')))
+          && vertical.every((value,col) => value === clues(horizontal.map((_,row) => Number(marked[row * 7 + col])).join('')));
+        if (same) win('Nonogram solved! You uncovered the diamond.');
+        else say('The picture does not match every clue yet.');
+      });
+    }
+    const games = [chessGame,sudokuGame,patternGame,memoryGame,slidingGame,nonogramGame];
+    document.querySelectorAll('.play-game').forEach(trigger => trigger.addEventListener('click',() => {
+      opener = trigger;
+      start = games[Number(trigger.dataset.game)];
+      title.textContent = `${trigger.dataset.title} · Medium`;
+      reset(); dialog.showModal();
+    }));
+    dialog.querySelector('#arena-restart')?.addEventListener('click',reset);
+    dialog.querySelector('#arena-close')?.addEventListener('click',() => dialog.close());
+    dialog.addEventListener('close',() => { window.clearTimeout(flipTimer); opener?.focus(); });
+  }
+
+  setupArena();
+  document.addEventListener('astro:page-load',setupArena);
+</script></html>
