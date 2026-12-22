@@ -1,0 +1,594 @@
+---
+import Site from '../layouts/Site.astro';
+import { Grid3X3, Shapes, Brain, Route, ScanLine, Sigma, GitBranch, KeyRound, Calculator, Scale } from 'lucide-react';
+const pieceGlyphs: Record<string, string> = { K:'♚', Q:'♛', R:'♜', B:'♝', N:'♞', P:'♟' };
+const chess = ['bR bN bB bQ bK bB bN bR','bP bP bP bP bP bP bP bP', ...Array(4).fill('       '),'wP wP wP wP wP wP wP wP','wR wN wB wQ wK wB wN wR'].join(' ').split(' ');
+const sudoku = '5  7   1  7  95  8 98    6 8   6   34  8 3  17   2   6 6    28  419  5  8  79'.split('');
+const games = [
+  {name:'Chess', type:'Strategy', glyph:'♞', tip:'Before moving, look for checks, captures, and threats.'},
+  {name:'Sudoku', type:'Logic', icon:Grid3X3, tip:'Start with a row or box that has only one missing number.'},
+  {name:'Pattern Match', type:'Patterns', icon:Shapes, tip:'Check which properties repeat and which alternate.'},
+  {name:'Memory Pairs', type:'Memory', icon:Brain, tip:'Remember each card by its position as well as its symbol.'},
+  {name:'Sliding Puzzle', type:'Spatial', icon:Route, tip:'Solve the top row first and keep it in place.'},
+  {name:'Nonogram', type:'Deduction', icon:ScanLine, tip:'Start with lines where the largest blocks are forced to overlap.'},
+  {name:'Magic Square', type:'Numbers', icon:Sigma, tip:'Find a number that completes a row or diagonal.'},
+  {name:'Logic Grid', type:'Reasoning', icon:GitBranch, tip:'Use direct clues first, then eliminate the remaining possibilities.'},
+  {name:'Number Lock', type:'Deduction', icon:KeyRound, tip:'Use the clues to rule out codes digit by digit.'},
+  {name:'Target 24', type:'Arithmetic', icon:Calculator, tip:'Try grouping numbers before multiplying.'},
+  {name:'Balance Scale', type:'Logic', icon:Scale, tip:'Subtract the same amount from both sides of a balanced scale.'},
+];
+---
+<Site title="IronMind — Chess & Brain Games for Daily Practice" description="Explore IronMind, a calm space for chess, Sudoku, patterns and other brain games. Pick a thinking skill to practice and learn one practical tip at a time.">
+<main class="iron" lang="en" dir="ltr" id="home">
+  <div class="wrap game-toolbar">
+    <p role="status"><strong id="iron-score">0</strong> points</p>
+    <button id="iron-theme" type="button" aria-pressed="false">Dark mode</button>
+  </div>
+  <section class="hero wrap">
+    <div><p class="eyebrow">● &nbsp; Your daily mental workout</p><h1><span>IronMind</span> Make your mind your strongest skill.</h1><p class="intro">A calm space to play, learn, and sharpen the way you think.</p><a class="button" href="#games">Explore games <span aria-hidden="true">↗</span></a></div>
+    <div class="art" aria-hidden="true"><div class="orbit"></div><div class="board"><span>♜</span><span></span><span>♟</span><span></span><span></span><span>♞</span><span></span><span></span><span></span><span></span><span>♙</span><span></span><span></span><span>♘</span><span></span><span>♖</span></div><span class="tag">Think ahead</span></div>
+  </section>
+  <section class="wrap collection" id="games"><p class="eyebrow">Game library</p><h2>Find your next challenge.</h2><div class="cards">{games.map(({ name, type, icon: Icon, glyph, tip }, index) => <details class="game"><summary><span class="tile" aria-hidden="true">{Icon ? <Icon size={26}/> : glyph}</span><span><small>{type}</small><strong>{name}</strong></span><span class="plus" aria-hidden="true">+</span></summary><div class="game-art" aria-hidden="true">
+      {index === 0 && <div class="mini chess">{chess.map((piece, i) => <span class:list={[{shade:(Math.floor(i / 8) + i % 8) % 2 === 1}]}>{piece && <span class:list={['chess-piece-art', { ivory:piece[0] === 'w' }]}>{pieceGlyphs[piece[1]]}</span>}</span>)}</div>}
+      {index === 1 && <div class="mini sudoku">{Array.from({length:81}, (_, i) => <span class:list={[{edgeX:i % 9 === 2 || i % 9 === 5, edgeY:Math.floor(i / 9) === 2 || Math.floor(i / 9) === 5}]}>{sudoku[i]}</span>)}</div>}
+      {index === 2 && <div class="pattern">{['●','◆','▲','●','◆','?'].map((shape) => <span>{shape}</span>)}</div>}
+      {index === 3 && <div class="memory">{['✦','?','♥','?','✦','?'].map((shape) => <span class:list={[{back:shape === '?'}]}>{shape}</span>)}</div>}
+      {index === 4 && <div class="mini sliding">{['1','2','3','4','7','5','8','','6'].map((digit) => <span class:list={[{blank:!digit}]}>{digit}</span>)}</div>}
+      {index === 5 && <div class="mini nonogram">{['·12521','1..#..','3.###.','5#####','1..#..','1..#..'].join('').split('').map((cell) => <span class:list={[{filled:cell === '#', clue:/[1-9]/.test(cell)}]}>{/[1-9]/.test(cell) ? cell : ''}</span>)}</div>}
+      {index === 6 && <div class="pattern">{['8','·','6','·','5','·','4','·','2'].map(digit => <span>{digit}</span>)}</div>}
+      {index === 7 && <div class="pattern">{['✓','×','?','?','✓','×','×','?','✓'].map(mark => <span>{mark}</span>)}</div>}
+      {index >= 8 && <div class="pattern">{[['?','?','?'],['4','×','6'],['●','⚖','?']][index - 8].map(mark => <span>{mark}</span>)}</div>}
+    </div><p>{tip}</p><button type="button" class="play-game" data-game={index} data-title={name}>{index === 0 ? 'Play puzzle · Medium ↗' : <>Play <span class="sr-only">{name} </span>· Medium ↗</>}</button>{index === 0 && <button type="button" id="computer-chess" class="play-game" data-game="11">Play vs computer ↗</button>}</details>)}</div></section>
+  <dialog id="game-arena" aria-labelledby="arena-title">
+    <div class="arena-heading"><h2 id="arena-title"></h2><button type="button" id="arena-close" aria-label="Close game">×</button></div>
+    <p id="arena-guide"></p>
+    <div id="chess-settings" hidden><label for="chess-level">Computer difficulty</label><select id="chess-level" aria-describedby="chess-level-note"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select><p id="chess-level-note"></p></div>
+    <div id="arena-board"></div>
+    <p id="arena-message" role="status" aria-live="polite"></p>
+    <button type="button" id="arena-restart">Restart</button>
+  </dialog>
+  <section class="wrap learn" id="learn"><div><p class="eyebrow">Learn by doing</p><h2>Small lessons.<br/>Sharper thinking.</h2></div><div><p>Open any game card for a quick practice tip. Start with a skill you enjoy, then try something unfamiliar.</p><a href="#games">Browse practice tips ↗</a></div></section>
+  <section class="wrap daily" id="daily"><p class="eyebrow">Daily challenge</p><h2>Make today count.</h2><p>Pick one game and give yourself five focused minutes.</p><a class="button" href="#games">Choose a game ↗</a></section>
+</main>
+</Site>
+<style>
+.iron{--ink:#16372a;--green:#21563b;--mint:#e8f2e8;--line:#cbdccd;background:#fff;color:var(--ink);font-family:Onest,sans-serif}.wrap{width:min(1180px,calc(100% - 48px));margin-inline:auto}.hero{display:grid;grid-template-columns:1fr .98fr;gap:5%;align-items:center;padding-block:clamp(3rem,8vw,7rem)}h1,h2{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:-.065em;line-height:1.04;margin:0}h1{font-size:clamp(2.8rem,5.5vw,5.6rem)}h1 span{display:block;color:var(--green);font-size:.29em;letter-spacing:-.035em;margin-bottom:1rem}h2{font-size:clamp(2rem,4vw,3.4rem)}.eyebrow{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.16em;margin:0 0 1rem;color:var(--green)}.intro{max-width:34ch;font-size:1.08rem;line-height:1.65;margin:1.35rem 0}.button{display:inline-flex;gap:1.25rem;align-items:center;background:var(--green);color:white;border-radius:8px;padding:.85rem 1.15rem;font-weight:700;text-decoration:none}.button:hover{background:var(--ink)}.art{position:relative;isolation:isolate;display:grid;place-items:center;min-height:clamp(17rem,34vw,29rem);background:radial-gradient(ellipse at 50% 50%,#d3e6cd,#edf5e9 72%);overflow:hidden;border-radius:26px}.orbit{position:absolute;width:82%;aspect-ratio:1;border:1px solid #aec7ab;border-radius:50%;box-shadow:0 0 0 28px #dbeadb;z-index:-1}.board{display:grid;grid-template-columns:repeat(4,1fr);width:min(58%,285px);aspect-ratio:1;transform:rotate(-9deg);border:7px solid #234d36;border-radius:12px;overflow:hidden;box-shadow:13px 18px 0 #214d3424,0 24px 50px #214d3430}.board span{display:grid;place-items:center;background:#fcfff4;color:#184333;font:clamp(1.5rem,4.6vw,3.6rem)/1 Georgia,serif}.board span:is(:nth-child(8n+2),:nth-child(8n+4),:nth-child(8n+5),:nth-child(8n+7)){background:#78a67d;color:#fff}.tag{position:absolute;right:8%;bottom:10%;background:white;border:1px solid var(--line);border-radius:6px;padding:.55rem .8rem;font-weight:800;font-size:.75rem;transform:rotate(7deg)}.collection,.daily{padding-block:3rem}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem;margin-top:1.6rem;align-items:start}.game{border:1px solid var(--line);border-radius:12px;background:#f9fcf8}.game summary{display:flex;align-items:center;gap:.8rem;cursor:pointer;padding:1rem;list-style:none}.game summary::-webkit-details-marker{display:none}.tile{flex:none;display:grid;place-items:center;width:3rem;height:3rem;border-radius:8px;background:var(--mint);font-size:1.65rem}.game strong,.game small{display:block}.game small{color:var(--green)}.game p{margin:0;padding:0 1rem 1rem}.plus{margin-left:auto;font-size:1.2rem}.game[open] .plus{transform:rotate(45deg)}.learn{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;background:var(--mint);padding:clamp(1.4rem,4vw,3rem);border-radius:18px}.learn p:not(.eyebrow),.daily p:not(.eyebrow){margin:1rem 0;line-height:1.65}.learn a{color:var(--green);text-decoration:underline;font-weight:700}.daily{margin-bottom:2rem}@media(max-width:760px){.hero,.learn{grid-template-columns:1fr}.hero{gap:2rem}.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:490px){.wrap{width:calc(100% - 32px)}.cards{grid-template-columns:1fr}}
+.game > .game-art{display:grid;place-items:center;margin:0 1rem 1rem;min-height:12rem;padding:1rem;border-radius:12px;background:radial-gradient(circle,#fafff8,#e3efe3);border:1px solid #d4e5d4;color:#174534}
+.game:not([open])::details-content{content-visibility:visible;height:auto}
+.game:not([open])>p{display:none}
+.mini{display:grid;width:min(100%,9.5rem);aspect-ratio:1;overflow:hidden;border:2px solid #285c41;background:white}
+.mini span{display:grid;place-items:center;min-width:0;min-height:0;line-height:1}
+.chess{grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));border-radius:5px;font:1rem 'Segoe UI Symbol',serif;background:#fbfff5;box-shadow:0 7px 14px #204c3426}
+.chess .shade{background:#8db491}
+.chess .chess-piece-art,#arena-board :global(.chess-piece-art){display:block;font:inherit;font-family:'DejaVu Sans','Segoe UI Symbol','Apple Symbols',sans-serif;line-height:1;color:#15291f;pointer-events:none;text-shadow:none}
+.chess .chess-piece-art{font-size:clamp(.68rem,3vw,.98rem)}
+.chess .chess-piece-art.ivory,#arena-board :global(.chess-piece-art.ivory){color:#fff9e8;-webkit-text-stroke:1px #24382d;paint-order:stroke fill}
+#chess-settings:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem;padding:.65rem .85rem;border:1px solid #cbdccd;border-radius:10px;background:#e8f2e8;margin-bottom:.7rem}
+#chess-settings label{font-weight:750}
+#chess-level-note{flex-basis:100%;font-size:.85rem;margin:0;color:#315847}
+.sudoku{grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));font-size:.66rem;font-weight:700}
+.sudoku span{border:1px solid #dfeade}.sudoku .edgeX{border-right-color:#285c41}.sudoku .edgeY{border-bottom-color:#285c41}
+.pattern,.memory{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem;width:min(100%,10rem)}
+.pattern span,.memory span,.sliding span{display:grid;place-items:center;aspect-ratio:1;background:white;border:1px solid #c4dbc7;border-radius:6px;font-size:1.2rem;font-weight:800}
+.pattern span:nth-child(3n+2){color:#4a7d52}.pattern span:last-child{border:1px dashed #4a7d52;background:transparent}
+.memory .back{color:white;background:repeating-linear-gradient(135deg,#24563c 0 6px,#326a49 6px 12px);border-color:#24563c}
+.sliding{grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:8px;background:#2b5f44}.sliding span{aspect-ratio:auto}.sliding .blank{background:#427158;border-color:#427158}
+.nonogram{grid-template:repeat(6,minmax(0,1fr))/repeat(6,minmax(0,1fr));gap:1px;padding:3px;border-radius:5px;background:#c2dac4}.nonogram span{background:#fff}.nonogram .filled{background:#2c6146}.nonogram .clue{background:#e4f1e3;font-size:.7rem;font-weight:800}
+#game-arena{position:fixed;inset:0;margin:auto;width:min(94vw,39rem);max-height:90dvh;overflow:auto;padding:clamp(.85rem,3vw,1.7rem);border:1px solid #cbdccd;border-radius:20px;background:#fff;color:#16372a;box-shadow:0 20px 60px #16372a50}
+#game-arena::backdrop{background:#102c23a0}
+.arena-heading{display:flex;justify-content:space-between;align-items:center;gap:1rem}.arena-heading h2{font-size:clamp(1.55rem,5vw,2.5rem)}
+#arena-guide{margin:.85rem 0;line-height:1.45}#arena-message{min-height:1.5rem;margin:.75rem 0;font-weight:700}
+.play-game,#arena-close,#arena-restart,#arena-board :global(.arena-action){cursor:pointer;border:1px solid #21563b;border-radius:8px;padding:.6rem .85rem;font-weight:750;background:#21563b;color:white}
+.play-game{margin:0 1rem 1rem}.game:not([open])>.play-game{display:none}#arena-close,#arena-restart{background:white;color:#21563b}
+#arena-board :global(.play-grid){display:grid;gap:2px;width:min(100%,24rem);margin-block:.45rem;background:#b6cfbb;border:2px solid #b6cfbb;border-radius:8px;padding:2px}
+#arena-board :global(.arena-cell){min-width:0;aspect-ratio:1;display:grid;place-items:center;text-align:center;background:#f2f8ef;color:#16372a;font-size:clamp(.82rem,4vw,1.35rem);font-weight:750;border:0;border-radius:3px;padding:0}
+#arena-board :global(.arena-cell:is(button)){cursor:pointer}#arena-board :global(.arena-cell:focus-visible){outline:2px solid #143c2b;outline-offset:-2px}
+#arena-board :global(.arena-cell.dark-square){background:#83ac8b}#arena-board :global(.arena-cell.white-piece){color:white;text-shadow:0 1px 2px #102c23,0 0 2px #102c23}
+#arena-board :global(.arena-cell.hidden-card){background:#21563b;color:white}#arena-board :global(.arena-cell.selected){background:#f9d47d;color:#16372a;box-shadow:inset 0 0 0 2px #775111}
+#arena-board :global(.arena-cell.fixed){background:#d5e5d7}#arena-board :global(.arena-cell.edge-right){border-right:2px solid #21563b}#arena-board :global(.arena-cell.edge-bottom){border-bottom:2px solid #21563b}
+#arena-board :global(.arena-cell.marked){background:#21563b;color:white}#arena-board :global(.arena-cell.clues){font-size:.75rem;background:#d5e5d7}
+#arena-board :global(.arena-actions){display:flex;gap:.45rem;flex-wrap:wrap;margin-block:.65rem}#arena-board :global(.arena-sequence){font-size:clamp(1rem,5vw,1.6rem);font-weight:750;letter-spacing:.08em;margin:.55rem 0}
+#chess-level{margin-inline-start:.4rem;border:1px solid #85a78e;border-radius:6px;background:white;padding:.35rem .55rem;color:#16372a}#arena-board :global(.arena-cell.legal-target){box-shadow:inset 0 0 0 2px #21563b}#arena-board :global(.arena-cell.chess-square){font-size:clamp(1.25rem,6vw,2rem);line-height:1}
+.game-toolbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem;border-bottom:1px solid var(--line)}
+.game-toolbar p{margin:0;font-weight:700}.game-toolbar button{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:.55rem .85rem;font-weight:700;color:var(--ink);background:var(--mint)}
+:global(html[data-iron-theme='dark']) .iron{--ink:#f5f5f5;--green:#e4e4e4;--mint:#181818;--line:#484848;background:#000;color-scheme:dark}
+:global(html[data-iron-theme='dark']) .iron :is(.game,.learn,.daily,.tag,#game-arena,#chess-settings,.art,.game-art){background:#101010;color:var(--ink);border-color:var(--line)}
+:global(html[data-iron-theme='dark']) .iron :is(.button,.play-game,#arena-close,#arena-restart,select,:global(.arena-action)){background:#222;color:#fff;border-color:#666}
+:global(html[data-iron-theme='dark']) .iron :is(.game small,#chess-level-note){color:#ddd}
+:global(html[data-iron-theme='dark']) .orbit{border-color:#555;box-shadow:0 0 0 28px #181818}
+:global(html[data-iron-theme='dark']) .iron :is(.mini,.board,.pattern span,.memory span,.sliding span,.nonogram span,.board span,:global(.play-grid),:global(.arena-cell)){background:#252525;color:#fff;border-color:#606060}
+:global(html[data-iron-theme='dark']) .iron :is(.board span:nth-child(8n+2),.board span:nth-child(8n+4),.board span:nth-child(8n+5),.board span:nth-child(8n+7),.chess .shade,.memory .back,.nonogram .filled,.sliding .blank,:global(.arena-cell.dark-square),:global(.arena-cell.marked),:global(.arena-cell.hidden-card)){background:#555;border-color:#777}
+:global(html[data-iron-theme='dark']) .iron :is(.tile,:global(.arena-cell.fixed),:global(.arena-cell.clues)){background:#393939;color:#fff}
+:global(html[data-iron-theme='dark']) .iron :is(.chess-piece-art,:global(.chess-piece-art)){color:#090909;-webkit-text-stroke:1px #bcbcbc;paint-order:stroke fill}
+:global(html[data-iron-theme='dark']) .iron :is(.chess-piece-art.ivory,:global(.chess-piece-art.ivory)){color:#fff;-webkit-text-stroke:1px #000}
+:global(html[data-iron-theme='dark']) .iron :global(.arena-cell.legal-target){box-shadow:inset 0 0 0 2px #aaa}
+:global(html[data-iron-theme='dark']) .iron :global(.arena-cell.selected){box-shadow:inset 0 0 0 3px #fff}
+:global(html[data-iron-theme='dark']) .iron :focus-visible{outline:2px solid #fff;outline-offset:2px}
+:global(html[data-iron-theme='dark']) #game-arena::backdrop{background:#000b}
+</style>
+<script>
+  const sudokuPuzzle = '000000907000420180000705026100904000050000040000507009920108000034059000507000000';
+  const patterns = [
+    { sequence:'3, 6, 11, 18, 27, ?', choices:['36','38','40','42'], answer:'38', rule:'The gaps increase by 2 each time.' },
+    { sequence:'▲, ●, ▲▲, ●●, ▲▲▲, ?', choices:['●●','▲▲▲▲','●●●','●●●●'], answer:'●●●', rule:'The symbols alternate, and each pair of groups grows by one.' },
+    { sequence:'2, 9, 4, 12, 8, 15, 16, ?', choices:['17','18','24','32'], answer:'18', rule:'Every other term adds 3. The terms in between double.' },
+    { sequence:'A, C, F, J, O, ?', choices:['S','T','U','V'], answer:'U', rule:'The alphabetical jumps grow from 2 to 6.' },
+  ];
+  const memorySymbols = ['✦','◆','♞','●','▲','☀','☾','♥'];
+  const slidingSolution = '1,2,3,4,5,6,7,8,0';
+  const chessStart: Record<string,string> = { a8:'♛', e8:'♚', b5:'♘', g1:'♔' };
+  const diamond = ['0001000','0011100','0111110','1111111','0111110','0011100','0001000'];
+  const clues = (line: string) => (line.match(/1+/g) || []).map(run => run.length).join(' ') || '0';
+  const horizontal = diamond.map(clues);
+  const vertical = diamond.map((_, col) => clues(diamond.map(row => row[col]).join('')));
+
+  let points = 0;
+  let darkMode = false;
+
+  function setupArena() {
+    const dialog = document.querySelector<HTMLDialogElement>('#game-arena');
+    if (!dialog || dialog.dataset.ready) return;
+    dialog.dataset.ready = 'true';
+    const score = document.querySelector<HTMLElement>('#iron-score')!;
+    const theme = document.querySelector<HTMLButtonElement>('#iron-theme')!;
+    score.textContent = String(points);
+    const applyTheme = () => {
+      document.documentElement.dataset.ironTheme = darkMode ? 'dark' : 'light';
+      theme.setAttribute('aria-pressed', String(darkMode));
+      theme.textContent = darkMode ? 'Light mode' : 'Dark mode';
+    };
+    theme.addEventListener('click', () => { darkMode = !darkMode; applyTheme(); });
+    applyTheme();
+    const title = dialog.querySelector<HTMLElement>('#arena-title')!;
+    const guide = dialog.querySelector<HTMLElement>('#arena-guide')!;
+    const board = dialog.querySelector<HTMLElement>('#arena-board')!;
+    const message = dialog.querySelector<HTMLElement>('#arena-message')!;
+    let start: () => void;
+    let opener: HTMLButtonElement | undefined;
+    let flipTimer: number | undefined;
+    let finished = false;
+    const say = (text: string) => { message.textContent = text; };
+    const win = (text: string, reward = 10) => {
+      if (finished) return;
+      finished = true;
+      points += reward;
+      score.textContent = String(points);
+      say(reward ? `${text} +${reward} points.` : text);
+    };
+    const settings = dialog.querySelector<HTMLElement>('#chess-settings')!;
+    const level = dialog.querySelector<HTMLSelectElement>('#chess-level')!;
+    const levelNote = dialog.querySelector<HTMLElement>('#chess-level-note')!;
+    const difficulties: Record<string,{depth:number; note:string}> = {
+      easy: {depth:0, note:'The computer plays random legal moves. Good for learning the rules.'},
+      medium: {depth:1, note:'The computer considers your next reply before moving.'},
+      hard: {depth:2, note:'The computer looks one move further ahead for tactical opportunities.'},
+    };
+    function drawPiece(cell: HTMLButtonElement, id: string, glyph: string) {
+      cell.replaceChildren();
+      if (!id) return;
+      const art = document.createElement('span');
+      art.className = id.startsWith('w') ? 'chess-piece-art ivory' : 'chess-piece-art';
+      art.setAttribute('aria-hidden', 'true');
+      art.textContent = glyph;
+      cell.append(art);
+    }
+    let roundId = 0;
+    const reset = () => { roundId++; window.clearTimeout(flipTimer); finished = false; board.replaceChildren(); say(''); start(); };
+    function grid(columns: number) {
+      const area = document.createElement('div');
+      area.className = 'play-grid';
+      area.style.gridTemplateColumns = `repeat(${columns},minmax(0,1fr))`;
+      board.append(area);
+      return area;
+    }
+    function button(parent: HTMLElement, text: string, action: () => void, label = text, style = 'arena-cell') {
+      const item = document.createElement('button');
+      item.type = 'button'; item.className = style; item.textContent = text; item.setAttribute('aria-label',label);
+      item.addEventListener('click', () => { if (!finished) action(); });
+      parent.append(item);
+      return item;
+    }
+    function actions(text: string, action: () => void) {
+      const controls = document.createElement('div');
+      controls.className = 'arena-actions';
+      board.append(controls);
+      return button(controls,text,action,text,'arena-action');
+    }
+    function chessGame() {
+      guide.textContent = 'White to move. Use the knight to fork the black king and queen. Then take the queen after the king moves.';
+      const position = { ...chessStart };
+      let selected = '';
+      let step = 0;
+      const area = grid(8);
+      const squares = new Map<string,HTMLButtonElement>();
+      const pieceNames: Record<string,string> = { '♛':'black queen','♚':'black king','♘':'white knight','♔':'white king' };
+      const pieceIds: Record<string,string> = { '♛':'bQ','♚':'bK','♘':'wN','♔':'wK' };
+      const render = () => squares.forEach((cell, square) => {
+        const piece = position[square] || '';
+        drawPiece(cell, pieceIds[piece] || '', piece === '♘' ? '♞' : piece === '♔' ? '♚' : piece);
+        cell.classList.toggle('white-piece',piece === '♘' || piece === '♔');
+        cell.classList.toggle('selected',selected === square);
+        cell.setAttribute('aria-pressed', String(selected === square));
+        cell.title = `${square}, ${pieceNames[piece] || 'empty'}`;
+        cell.setAttribute('aria-label',cell.title);
+      });
+      for (let rank = 8; rank >= 1; rank--) {
+        [...'abcdefgh'].forEach((file, col) => {
+          const square = file + rank;
+          const cell = button(area,'',() => {
+            const from = step === 0 ? 'b5' : 'c7';
+            const to = step === 0 ? 'c7' : 'a8';
+            if (square === from) {
+              selected = square;
+              say('Knight selected. Now select a destination square.');
+            } else if (!selected) {
+              say('Select the white knight first.');
+            } else if (square !== to) {
+              say(step === 0 ? 'Try another square. A fork attacks both pieces at once.' : 'Try capturing the black queen with the knight.');
+            } else {
+              delete position[from]; position[to] = '♘'; selected = '';
+              if (step === 0) {
+                delete position.e8; position.f8 = '♚'; step = 1; selected = 'c7';
+                say('Check! The black king moved to f8. Capture the queen.');
+              } else { win('Puzzle solved! You won the queen with a knight fork.'); }
+            }
+            render();
+          },square,'arena-cell chess-square');
+          cell.dataset.square = square;
+          cell.classList.toggle('dark-square',(rank + col) % 2 === 1);
+          squares.set(square,cell);
+        });
+      }
+      render();
+    }
+    async function computerGame() {
+      const currentRound = roundId;
+      const difficulty = difficulties[level.value];
+      levelNote.textContent = difficulty.note;
+      guide.textContent = 'You play White. Select a piece, then a highlighted square. Changing difficulty starts a new match.';
+      say('Loading chess…');
+      type Square = string;
+      type Move = { from: Square; to: Square; promotion?: string; captured?: string; san: string };
+      type Piece = { color: 'w' | 'b'; type: string };
+      type Position = {
+        turn(): 'w' | 'b'; board(): (Piece | null)[][]; get(square: Square): Piece | undefined;
+        moves(options: { verbose: true; square?: Square }): Move[]; move(move: Move): Move; undo(): Move;
+        isCheckmate(): boolean; isDraw(): boolean; isCheck(): boolean;
+      };
+      let game: Position;
+      try {
+        const source = 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js';
+        const { Chess } = await import(/* @vite-ignore */ source);
+        game = new Chess();
+      } catch {
+        if (roundId === currentRound) say('Could not load chess. Select Restart to try again.');
+        return;
+      }
+      if (roundId !== currentRound) return;
+      const glyphs: Record<string,string> = { k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
+      const names: Record<string,string> = { k:'King', q:'Queen', r:'Rook', b:'Bishop', n:'Knight', p:'Pawn' };
+      const values: Record<string,number> = { k:0, q:900, r:500, b:330, n:320, p:100 };
+      const area = grid(8);
+      const squares = new Map<Square,HTMLButtonElement>();
+      const promotion = document.createElement('div');
+      promotion.className = 'arena-actions';
+      board.append(promotion);
+      let selected: Square | undefined;
+      let choices: Move[] = [];
+      function render() {
+        squares.forEach((cell, square) => {
+          const piece = game.get(square);
+          const legal = choices.some(move => move.to === square);
+          drawPiece(cell, piece ? `${piece.color}${piece.type.toUpperCase()}` : '', piece ? glyphs[piece.type] : '');
+          cell.setAttribute('aria-label', `${square}${piece ? ` ${piece.color === 'w' ? 'White' : 'Black'} ${names[piece.type]}` : ''}${legal ? ', legal move' : ''}`);
+          cell.setAttribute('aria-pressed', String(square === selected));
+          cell.classList.toggle('white-piece', piece?.color === 'w');
+          cell.classList.toggle('selected', square === selected);
+          cell.classList.toggle('legal-target', legal);
+        });
+      }
+      function endMatch() {
+        if (game.isCheckmate()) {
+          const playerWon = game.turn() === 'b';
+          win(playerWon ? 'Checkmate! You win.' : 'Checkmate. The computer wins.', playerWon ? (difficulty.depth + 1) * 10 : 0);
+          return true;
+        }
+        if (game.isDraw()) { win('The match ends in a draw.', 0); return true; }
+        return false;
+      }
+      function search(depth: number, alpha: number, beta: number): number {
+        if (game.isCheckmate()) return game.turn() === 'w' ? 100000 + depth : -100000 - depth;
+        if (game.isDraw()) return 0;
+        if (!depth) {
+          return game.board().reduce((score, row, rank) => score + row.reduce((sum, piece, file) => {
+            if (!piece) return sum;
+            const center = 7 - Math.abs(file - 3.5) - Math.abs(rank - 3.5);
+            return sum + (piece.color === 'b' ? 1 : -1) * (values[piece.type] + (piece.type === 'k' ? 0 : center * 4));
+          }, 0), 0);
+        }
+        const maximizing = game.turn() === 'b';
+        let best = maximizing ? -Infinity : Infinity;
+        const moves = game.moves({ verbose:true }).sort((a,b) => (values[b.captured || ''] || 0) - (values[a.captured || ''] || 0));
+        for (const move of moves) {
+          game.move(move);
+          const score = search(depth - 1, alpha, beta);
+          game.undo();
+          if (maximizing) { best = Math.max(best, score); alpha = Math.max(alpha, best); }
+          else { best = Math.min(best, score); beta = Math.min(beta, best); }
+          if (alpha >= beta) break;
+        }
+        return best;
+      }
+      function play(move: Move) {
+        game.move(move);
+        promotion.replaceChildren();
+        selected = undefined; choices = [];
+        render();
+        if (endMatch()) return;
+        say('Computer is thinking…');
+        flipTimer = window.setTimeout(() => {
+          const moves = game.moves({ verbose:true });
+          let reply = moves[Math.floor(Math.random() * moves.length)];
+          if (difficulty.depth > 0) {
+            let best = -Infinity;
+            for (const candidate of moves) {
+              game.move(candidate);
+              const score = search(difficulty.depth, best, Infinity);
+              game.undo();
+              if (score > best) { best = score; reply = candidate; }
+            }
+          }
+          game.move(reply); render();
+          if (!endMatch()) say(`Computer played ${reply.san}. ${game.isCheck() ? 'You are in check.' : 'Your turn.'}`);
+        },120);
+      }
+      for (let rank = 8; rank >= 1; rank--) {
+        [...'abcdefgh'].forEach((file, col) => {
+          const square = file + rank;
+          const cell = button(area,'',() => {
+            if (game.turn() !== 'w' || promotion.childElementCount) return;
+            const targets = choices.filter(move => move.to === square);
+            if (targets.length === 1) { play(targets[0]); return; }
+            if (targets.length > 1) {
+              say('Choose a promotion piece.');
+              targets.forEach(move => button(promotion, names[move.promotion!], () => play(move), names[move.promotion!], 'arena-action'));
+              promotion.querySelector('button')?.focus();
+              return;
+            }
+            selected = square !== selected && game.get(square)?.color === 'w' ? square : undefined;
+            choices = selected ? game.moves({ square:selected, verbose:true }) : [];
+            render();
+          },square,'arena-cell chess-square');
+          cell.dataset.square = square;
+          cell.classList.toggle('dark-square',(rank + col) % 2 === 1);
+          squares.set(square,cell);
+        });
+      }
+      render(); say('Your turn.');
+    }
+    function sudokuGame() {
+      guide.textContent = 'Fill the empty squares. Each row, column and 3 × 3 box needs every digit from 1 to 9 once.';
+      const area = grid(9);
+      const entries = [...sudokuPuzzle].map((digit, i) => {
+        const input = document.createElement('input');
+        input.type = 'text'; input.inputMode = 'numeric'; input.autocomplete = 'off'; input.maxLength = 1;
+        input.className = 'arena-cell'; input.value = digit === '0' ? '' : digit;
+        input.readOnly = digit !== '0';
+        input.setAttribute('aria-label',`Row ${Math.floor(i / 9) + 1}, column ${i % 9 + 1}`);
+        input.classList.toggle('fixed',input.readOnly);
+        input.classList.toggle('edge-right',i % 9 === 2 || i % 9 === 5);
+        input.classList.toggle('edge-bottom',[2,5].includes(Math.floor(i / 9)));
+        input.addEventListener('input',() => { input.value = input.value.replace(/[^1-9]/g,''); say(''); });
+        area.append(input);
+        return input;
+      });
+      actions('Check Sudoku',() => {
+        const values = entries.map(input => input.value);
+        const groups = Array.from({length:9},(_, i) => [
+          values.slice(i * 9,i * 9 + 9),
+          Array.from({length:9},(_, j) => values[j * 9 + i]),
+          Array.from({length:9},(_, j) => values[(Math.floor(i / 3) * 3 + Math.floor(j / 3)) * 9 + (i % 3) * 3 + j % 3]),
+        ]).flat();
+        if (groups.some(group => new Set(group.filter(Boolean)).size !== group.filter(Boolean).length)) say('Some digits repeat in a row, column, or box.');
+        else if (values.includes('')) say('Keep going. There are no repeated digits so far.');
+        else { entries.forEach(input => { input.readOnly = true; }); win('Sudoku solved!'); }
+      });
+    }
+    function patternGame() {
+      let round = 0;
+      const render = () => {
+        board.replaceChildren();
+        const puzzle = patterns[round];
+        guide.textContent = `Round ${round + 1} of ${patterns.length}. Choose the next term.`;
+        const sequence = document.createElement('p');
+        sequence.className = 'arena-sequence'; sequence.textContent = puzzle.sequence; board.append(sequence);
+        const controls = document.createElement('div'); controls.className = 'arena-actions'; board.append(controls);
+        puzzle.choices.forEach(choice => button(controls,choice,() => {
+          if (choice !== puzzle.answer) { say('Try again. Compare the changes from one term to the next.'); return; }
+          if (round === patterns.length - 1) { win(`All four patterns solved! ${puzzle.rule}`); return; }
+          say(`Correct! ${puzzle.rule}`);
+          controls.querySelectorAll('button').forEach(item => { item.disabled = true; });
+          actions('Next round',() => { round++; say(''); render(); board.querySelector('button')?.focus(); }).focus();
+        },choice,'arena-action'));
+      };
+      render();
+    }
+    function memoryGame() {
+      guide.textContent = 'Turn over two cards at a time and find all eight matching pairs.';
+      say('0 of 8 pairs found.');
+      const cards = [...memorySymbols,...memorySymbols];
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i],cards[j]] = [cards[j],cards[i]];
+      }
+      const area = grid(4);
+      const matched = new Set<number>();
+      let shown: number[] = [];
+      let attempts = 0;
+      const render = () => tiles.forEach((cell, i) => {
+        const visible = matched.has(i) || shown.includes(i);
+        cell.textContent = visible ? cards[i] : '?';
+        cell.classList.toggle('hidden-card',!visible);
+        cell.setAttribute('aria-label',`Card ${i + 1}: ${visible ? cards[i] : 'face down'}${matched.has(i) ? ', matched' : ''}`);
+        cell.setAttribute('aria-disabled',String(matched.has(i)));
+      });
+      const tiles = cards.map((symbol, i) => button(area,'?',() => {
+        if (shown.length === 2 || shown.includes(i) || matched.has(i)) return;
+        shown.push(i); render();
+        if (shown.length < 2) return;
+        attempts++;
+        if (symbol === cards[shown[0]]) {
+          shown.forEach(index => matched.add(index)); shown = []; render();
+          if (matched.size === cards.length) win(`All pairs found in ${attempts} turns!`);
+          else say(`${matched.size / 2} of 8 pairs found.`);
+        } else {
+          say('Different symbols. Try another pair.');
+          flipTimer = window.setTimeout(() => { shown = []; render(); },850);
+        }
+      }));
+      render();
+    }
+    function slidingGame() {
+      guide.textContent = 'Slide tiles into the empty square. Put the numbers in order with the empty square at the bottom right.';
+      const tiles = [8,1,3,4,0,2,7,6,5];
+      let moves = 0;
+      const area = grid(3);
+      const render = () => buttons.forEach((cell,i) => {
+        cell.textContent = String(tiles[i] || '');
+        cell.setAttribute('aria-label',tiles[i] ? `Tile ${tiles[i]}` : 'Empty square');
+        cell.classList.toggle('marked',tiles[i] === 0);
+      });
+      const buttons = tiles.map((_,i) => button(area,'',() => {
+        const empty = tiles.indexOf(0);
+        if (Math.abs(i % 3 - empty % 3) + Math.abs(Math.floor(i / 3) - Math.floor(empty / 3)) !== 1) {
+          say('Choose a tile next to the empty square.'); return;
+        }
+        [tiles[empty],tiles[i]] = [tiles[i],tiles[empty]];
+        moves++; render();
+        if (tiles.join(',') === slidingSolution) win(`Sliding puzzle solved in ${moves} moves!`);
+        else say(`${moves} ${moves === 1 ? 'move' : 'moves'}.`);
+      }));
+      render();
+    }
+    function nonogramGame() {
+      guide.textContent = 'Fill squares to match the clues. Each number gives the size of a filled group, in order. Leave at least one empty square between groups.';
+      const area = grid(8);
+      const marked = Array<boolean>(49).fill(false);
+      for (let row = -1; row < 7; row++) {
+        for (let col = -1; col < 7; col++) {
+          if (row < 0 || col < 0) {
+            const clue = document.createElement('span'); clue.className = 'arena-cell clues';
+            if (row >= 0 || col >= 0) {
+              clue.textContent = row < 0 ? vertical[col] : horizontal[row];
+              clue.setAttribute('aria-label',`${row < 0 ? `Column ${col + 1}` : `Row ${row + 1}`} clue: ${clue.textContent}`);
+            }
+            area.append(clue); continue;
+          }
+          const i = row * 7 + col;
+          const cell = button(area,'',() => {
+            marked[i] = !marked[i]; cell.classList.toggle('marked',marked[i]);
+            cell.setAttribute('aria-pressed',String(marked[i])); say('');
+          },`Row ${row + 1}, column ${col + 1}`);
+          cell.setAttribute('aria-pressed','false');
+        }
+      }
+      actions('Check picture',() => {
+        const same = horizontal.every((value,row) => value === clues(marked.slice(row * 7,row * 7 + 7).map(Number).join('')))
+          && vertical.every((value,col) => value === clues(horizontal.map((_,row) => Number(marked[row * 7 + col])).join('')));
+        if (same) win('Nonogram solved! You uncovered the diamond.');
+        else say('The picture does not match every clue yet.');
+      });
+    }
+    function magicSquare() {
+      guide.textContent = 'Use each digit from 1 to 9 once. Make every row, column, and diagonal add up to 15.';
+      const area = grid(3);
+      const entries = [8,0,0,0,5,0,0,0,2].map((digit, index) => {
+        const input = document.createElement('input');
+        input.className = digit ? 'arena-cell fixed' : 'arena-cell';
+        input.inputMode = 'numeric';
+        input.maxLength = 1;
+        input.value = digit ? String(digit) : '';
+        input.readOnly = Boolean(digit);
+        input.setAttribute('aria-label', `Magic square cell ${index + 1}`);
+        input.addEventListener('input', () => { input.value = input.value.replace(/[^1-9]/g, ''); });
+        area.append(input);
+        return input;
+      });
+      actions('Check square', () => {
+        const digits = entries.map(input => Number(input.value));
+        const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        if (digits.includes(0) || new Set(digits).size !== 9 || lines.some(line => line.reduce((sum, i) => sum + digits[i], 0) !== 15)) {
+          say('Check for empty cells, repeated digits, and sums other than 15.');
+          return;
+        }
+        entries.forEach(input => { input.readOnly = true; });
+        win('Magic square solved!');
+      });
+    }
+    function logicGrid() {
+      guide.textContent = 'Ada, Ben, Cora, and Dev each own a different pet. Ben owns the dog. Cora owns neither the cat nor the turtle. Ada owns neither the cat nor the bird.';
+      const people = ['Ada','Ben','Cora','Dev'];
+      const pets = ['Cat','Dog','Bird','Turtle'];
+      const area = grid(4);
+      const selections = people.map(person => {
+        const selection = document.createElement('select');
+        selection.setAttribute('aria-label', `${person}'s pet`);
+        selection.append(new Option(person, ''));
+        pets.forEach(pet => selection.append(new Option(pet, pet)));
+        area.append(selection);
+        return selection;
+      });
+      actions('Check pets', () => {
+        const solution = ['Turtle','Dog','Bird','Cat'];
+        if (!selections.every((selection, index) => selection.value === solution[index])) {
+          say('Each person needs a different pet that matches all the clues.');
+          return;
+        }
+        selections.forEach(selection => { selection.disabled = true; });
+        win('Logic grid solved!');
+      });
+    }
+    const newPuzzles = [
+      {
+        guide: 'Open the lock. In 682, exactly one digit is correct and well placed. In 614, exactly one is correct but misplaced. In 206, exactly two are correct but misplaced. In 738, no digit is correct. In 780, exactly one is correct but misplaced.',
+        choices: ['042', '402', '024', '062'],
+        answer: '042',
+      },
+      {
+        guide: 'Use 3, 3, 8, and 8 exactly once. Which expression equals 24?',
+        choices: ['8 ÷ (3 − 8 ÷ 3)', '(8 + 8) × (3 − 3)', '(8 − 3) × (8 − 3)', '8 + 8 + 3 + 3'],
+        answer: '8 ÷ (3 − 8 ÷ 3)',
+      },
+      {
+        guide: 'Two circles and one triangle balance 14 units. One circle and two triangles balance 13 units. How much does one circle weigh?',
+        choices: ['3 units', '4 units', '5 units', '6 units'],
+        answer: '5 units',
+      },
+    ];
+    const games = [chessGame,sudokuGame,patternGame,memoryGame,slidingGame,nonogramGame,magicSquare,logicGrid,...newPuzzles.map(puzzle => () => {
+      guide.textContent = puzzle.guide;
+      const controls = document.createElement('div');
+      controls.className = 'arena-actions';
+      board.append(controls);
+      puzzle.choices.forEach(choice => button(controls, choice, () => {
+        if (choice === puzzle.answer) win('Puzzle solved!');
+        else say('Try again. Check your choice against all the clues.');
+      }, choice, 'arena-action'));
+    }),computerGame];
+    document.querySelectorAll<HTMLButtonElement>('.play-game').forEach(trigger => trigger.addEventListener('click',() => {
+      opener = trigger;
+      start = games[Number(trigger.dataset.game)];
+      const versusComputer = trigger.id === 'computer-chess';
+      settings.hidden = !versusComputer;
+      title.textContent = versusComputer ? 'Chess vs computer' : `${trigger.dataset.title} · Medium`;
+      reset(); dialog.showModal();
+    }));
+    level.addEventListener('change',reset);
+    dialog.querySelector('#arena-restart')?.addEventListener('click',reset);
+    dialog.querySelector('#arena-close')?.addEventListener('click',() => dialog.close());
+    dialog.addEventListener('close',() => { roundId++; window.clearTimeout(flipTimer); opener?.focus(); });
+  }
+
+  setupArena();
+  document.addEventListener('astro:page-load',setupArena);
+</script>
