@@ -32,7 +32,7 @@
   const diamond = ['0001000','0011100','0111110','1111111','0111110','0011100','0001000'];
   const clues = (line) => (line.match(/1+/g) || []).map(run => run.length).join(' ') || '0';
   const horizontal = diamond.map(clues);
-  const vertical = diamond.map((_, col) => clues(diamond.map(row => row[col]).join(''));
+  const vertical = diamond.map((_, col) => clues(diamond.map(row => row[col]).join('')));
 
   function setupArena() {
     const dialog = document.querySelector('#game-arena');
