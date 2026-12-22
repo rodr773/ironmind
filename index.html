@@ -12,12 +12,20 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="logo" href="#" aria-label="IronMind home"><span class="logo-icon">I</span> ironmind</a>
-    <nav><a href="#games">Games</a><a href="#how-it-works">How it works</a></nav>
-    <a class="top-cta" href="#games">Start playing <span>↗</span></a>
+    <a class="logo" href="#home" aria-label="IronMind home"><span class="logo-icon">I</span><span>ironmind</span></a>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home">Home</a>
+      <a class="nav-link" href="#games">Games</a>
+      <a class="nav-link" href="#learn">Learn</a>
+      <a class="nav-link" href="#daily">Daily challenge</a>
+      <a class="nav-link" href="#progress">Progress</a>
+      <a class="nav-link" href="#about">About</a>
+    </nav>
+    <a class="top-cta" href="#games">Play now <span>↗</span></a>
   </header>
 
-  <main>
+  <main id="home">
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow"><span class="pulse"></span> YOUR DAILY MENTAL WORKOUT</p>
@@ -49,15 +57,23 @@
       <article class="game-card"><div class="game-card-top"><span class="game-icon">▦</span><span class="game-type">PATTERNS</span></div><h3>Mini Nonogram</h3><p>Reveal a hidden picture using row and column clues.</p><div class="game-card-bottom"><span>Patterns · Learn & play</span><button class="play-link" data-game="nonogram">Open game <b>↗</b></button></div></article>
     </section>
 
-    <section class="learn-strip" id="how-it-works">
+    <section class="learn-strip" id="learn">
       <div class="learn-symbol">✦</div>
       <div><p class="eyebrow">LEARN BY DOING</p><h2>Small lessons.<br>Sharper thinking.</h2></div>
-      <p>Start with the basics, explore useful strategies, and practise at your own pace. No pressure — just progress.</p>
-      <a href="#games" class="text-link">Find a game <span>↗</span></a>
+      <p>Choose any game and open its Learn tab for clear rules, useful strategies, and practice tips.</p>
+      <a href="#games" class="text-link">Explore lessons <span>↗</span></a>
+    </section>
+    <section class="feature-row" id="daily">
+      <div><p class="eyebrow">A FRESH START, EVERY DAY</p><h2>Make today count.</h2><p>Build a steady habit with a quick mental challenge. Pick a game and give yourself a few focused minutes.</p></div>
+      <a class="feature-action" href="#games"><span class="feature-mark">✳</span><span><b>Daily challenge</b><small>Choose a game to begin</small></span><strong>↗</strong></a>
+    </section>
+    <section class="feature-row progress-row" id="progress">
+      <div><p class="eyebrow">YOUR PRACTICE SPACE</p><h2>Progress, one move at a time.</h2><p>Play regularly, explore different game types, and notice which skills you enjoy building.</p></div>
+      <div class="progress-note"><span class="progress-number">06</span><span><b>Ways to train</b><small>Six games to explore</small></span></div>
     </section>
   </main>
 
-  <footer><a class="logo" href="#"><span class="logo-icon">I</span> ironmind</a><span>Play with purpose. Think with curiosity.</span><span>© 2026 IronMind</span></footer>
+  <footer id="about"><a class="logo" href="#home"><span class="logo-icon">I</span> ironmind</a><span>Play with purpose. Think with curiosity.</span><a href="#home" class="back-top">Back to top ↑</a><span>© 2026 IronMind</span></footer>
 
   <div class="modal-backdrop" id="modal" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
